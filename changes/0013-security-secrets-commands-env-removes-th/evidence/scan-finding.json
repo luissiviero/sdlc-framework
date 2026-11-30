@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T19:31:03Z",
+  "bounded": false,
+  "class": "secrets",
+  "file": "plugin/ci/run_phase.py",
+  "head": "4f7f59718e29240225ab65a3f6d3ab6915e97057",
+  "kind": "scan",
+  "line": 2470,
+  "schema_version": 1,
+  "severity": "important",
+  "signature": "8188a5f261bccd4b",
+  "summary": "commands_env removes the App token, the workflow token and the model credential from the environment of the build/test/lint targets (code the session just wrote, run outside the sandbox with open network), but the parent run_phase.py process still holds them, so the child can read them from /proc/<ancestor>/environ (same uid) or via the runner's passwordless sudo and exfiltrate them; the docstring's 'outside it they get none' does not hold, and isolation needs a separate step or job that never held the secrets."
+}
