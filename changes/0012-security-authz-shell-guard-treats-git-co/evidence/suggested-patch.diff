@@ -1,0 +1,32 @@
+--- a/plugin/hooks/shell_guard.py
++++ b/plugin/hooks/shell_guard.py
+@@ -670,3 +670,9 @@
+ 
+ # --- the write-idiom list (spec.md Design) -----------------------------------------------------
++# `git config` without `--file` writes this repository's .git/config unless it only reads (a
++# read flag, or a lone key) or names another scope: a protected path (`/.git/**`).
++_GIT_CONFIG_READS = frozenset({"--get", "--get-all", "--get-regexp", "--list", "-l", "get", "list"})
++_GIT_CONFIG_ELSEWHERE = frozenset({"--global", "--system", "--blob"})
++
++
+ def _part_targets(words: list[str], raw: str = "") -> list[str]:
+@@ -723,8 +729,19 @@
+                 targets.extend(_nonflag(rest))
+             elif sub == "config":
++                named = False
+                 for flag in ("--file", "-f"):
+                     if flag in rest:
++                        named = True
+                         idx = rest.index(flag)
+                         if idx + 1 < len(rest):
+                             targets.append(rest[idx + 1])
++                lowered = {w.lower() for w in rest}
++                lone_key = len(rest) == 1 and not rest[0].startswith("-")
++                if not (
++                    named
++                    or lone_key
++                    or lowered & _GIT_CONFIG_READS
++                    or lowered & _GIT_CONFIG_ELSEWHERE
++                ):
++                    targets.append(".git/config")
+             elif sub == "diff":
